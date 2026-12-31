@@ -606,6 +606,57 @@
     line-height: 1.35;
   }
 
+  /* Fortune Cookie Compliment */
+  .cookie-card {
+    background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+    color: #431407;
+    border-radius: 22px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+  @media (prefers-color-scheme: dark) {
+    .cookie-card {
+      background: linear-gradient(135deg, #2D1F14 0%, #3B2414 100%);
+      color: #FFEDD5;
+    }
+  }
+  .cookie-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    font-size: 52px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 6px 14px;
+    transition: transform 140ms ease-out;
+  }
+  .cookie-btn:active { transform: scale(0.88) rotate(-8deg); }
+  .cookie-slip {
+    background: rgba(255,255,255,0.88);
+    color: #1F2937;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    width: 100%;
+  }
+  @media (prefers-color-scheme: dark) {
+    .cookie-slip {
+      background: rgba(255,255,255,0.12);
+      color: #FFF7ED;
+    }
+  }
+  .cookie-hint {
+    font-size: 12px;
+    opacity: 0.72;
+    font-weight: 600;
+  }
+
   /* CTA */
   .cta-btn {
     display: flex;
@@ -744,6 +795,12 @@
           <span>새 탭 열지 말고 오늘 딱 <strong>제출·완료 버튼 1번</strong>만 누르세요.</span>
         </div>
       </div>
+    </section>
+
+    <section class="cookie-card" aria-label="칭찬 포춘쿠키">
+      <div class="cookie-hint">톡 눌러서 이번 주 칭찬 쪽지 뽑기</div>
+      <button type="button" class="cookie-btn" id="cookieBtn" aria-label="포춘쿠키 깨기">🥠</button>
+      <div class="cookie-slip" id="cookieSlip">쿠키를 누르면 숨겨진 칭찬 쪽지가 나와요!</div>
     </section>
 
     <a class="cta-btn" href="prompt:이번 주 나, 몇 점짜리였을까? 미니앱 기준으로 내 점수랑 컨설턴트 3줄 팁 다시 매겨 줘!">다시 채점받기</a>
@@ -1150,6 +1207,31 @@
     savedToast.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function() { savedToast.classList.remove("show"); }, 900);
+  });
+
+  var FORTUNES = [
+    "오늘도 포기 안 하고 여기까지 온 거, 진짜 반칙급 멘탈이에요.",
+    "남들이 한 달 고민할 걸 하루 만에 만들어 버린 손, 박수 100번!",
+    "지금 흔들리는 건 실력이 없어서가 아니라 기준이 높아서예요.",
+    "완벽하지 않아도 일단 내미는 사람, 결국 그 사람이 제일 멀리 가요.",
+    "비교하느라 에너지 쓸 시간도 아까워요. 당신 속도는 이미 상위권!",
+    "작은 퀘스트 하나 끝낸 오늘의 내가 내일의 나한테 주는 최고의 선물!",
+    "아이디어가 넘치는 건 재능이에요. 오늘은 딱 하나만 끝내면 대박.",
+    "자기 인생 점수판 직접 챙기는 당신, 이미 충분히 멋져요.",
+    "실패를 걱정하는 사람은 결국 누구보다 진심인 사람이에요.",
+    "오늘 ‘제출’ 버튼 한 번 누르면, 다음 달의 내가 고맙다고 절할 거예요.",
+    "쉬어도 괜찮고, 늦어도 괜찮아요. 중요한 건 멈추지 않았다는 것!",
+    "당신은 생각보다 훨씬 단단하고, 훨씬 유능한 사람이에요. 진심!"
+  ];
+  var cookieIdx = -1;
+  document.getElementById("cookieBtn").addEventListener("click", function() {
+    var next = Math.floor(Math.random() * FORTUNES.length);
+    if (next === cookieIdx) next = (next + 1) % FORTUNES.length;
+    cookieIdx = next;
+    document.getElementById("cookieSlip").textContent = "“" + FORTUNES[next] + "”";
+    this.textContent = "✨";
+    var btn = this;
+    setTimeout(function() { btn.textContent = "🥠"; }, 420);
   });
 
   // Tabs
