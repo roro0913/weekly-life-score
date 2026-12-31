@@ -98,6 +98,37 @@
     border-radius: 999px;
   }
 
+  /* Top Weekly Fortune Banner */
+  .fortune-banner {
+    background: linear-gradient(90deg, #FEF3C7 0%, #E0F2FE 100%);
+    color: #1E293B;
+    border-radius: 16px;
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .fortune-banner {
+      background: linear-gradient(90deg, rgba(251,191,36,0.18) 0%, rgba(56,189,248,0.16) 100%);
+      color: #F8FAFC;
+    }
+  }
+  .fortune-banner .f-tag {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(17,19,24,0.08);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .fortune-banner .f-tag { background: rgba(255,255,255,0.14); }
+  }
+
   /* Hero Archetype Card (Spotify Wrapped feel) */
   .hero {
     background: linear-gradient(135deg, #10182B 0%, #1C2E5A 55%, #3B2874 100%);
@@ -686,6 +717,11 @@
     </div>
     <span class="week-pill">WEEKLY DEMO</span>
   </header>
+
+  <div class="fortune-banner" role="note" aria-label="다음 주 행운 한 줄">
+    <span class="f-tag">다음 주 운세</span>
+    <span id="weeklyFortuneText">완벽보다 완료! 미뤄 둔 버튼 하나만 누르면 2027년 첫 주 운이 활짝 열려요 🍀</span>
+  </div>
 
   <!-- HERO: WRAPPED ARCHETYPE CARD -->
   <section class="hero" aria-label="이번 주 종합 결과">
