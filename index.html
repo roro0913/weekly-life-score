@@ -833,10 +833,10 @@
       </div>
     </section>
 
-    <section class="cookie-card" aria-label="칭찬 포춘쿠키">
-      <div class="cookie-hint">톡 눌러서 이번 주 칭찬 쪽지 뽑기</div>
+    <section class="cookie-card" aria-label="다음 주 행운 포춘쿠키">
+      <div class="cookie-hint">톡 눌러서 다음 주 행운 운세 뽑기 (맨 위 배너에 고정!)</div>
       <button type="button" class="cookie-btn" id="cookieBtn" aria-label="포춘쿠키 깨기">🥠</button>
-      <div class="cookie-slip" id="cookieSlip">쿠키를 누르면 숨겨진 칭찬 쪽지가 나와요!</div>
+      <div class="cookie-slip" id="cookieSlip">쿠키를 깨면 다음 주 행운 운세 한 줄이 맨 위에 떠요!</div>
     </section>
 
     <a class="cta-btn" href="prompt:이번 주 나, 몇 점짜리였을까? 미니앱 기준으로 내 점수랑 컨설턴트 3줄 팁 다시 매겨 줘!">다시 채점받기</a>
@@ -1246,25 +1246,34 @@
   });
 
   var FORTUNES = [
-    "오늘도 포기 안 하고 여기까지 온 거, 진짜 반칙급 멘탈이에요.",
-    "남들이 한 달 고민할 걸 하루 만에 만들어 버린 손, 박수 100번!",
-    "지금 흔들리는 건 실력이 없어서가 아니라 기준이 높아서예요.",
-    "완벽하지 않아도 일단 내미는 사람, 결국 그 사람이 제일 멀리 가요.",
-    "비교하느라 에너지 쓸 시간도 아까워요. 당신 속도는 이미 상위권!",
-    "작은 퀘스트 하나 끝낸 오늘의 내가 내일의 나한테 주는 최고의 선물!",
-    "아이디어가 넘치는 건 재능이에요. 오늘은 딱 하나만 끝내면 대박.",
-    "자기 인생 점수판 직접 챙기는 당신, 이미 충분히 멋져요.",
-    "실패를 걱정하는 사람은 결국 누구보다 진심인 사람이에요.",
-    "오늘 ‘제출’ 버튼 한 번 누르면, 다음 달의 내가 고맙다고 절할 거예요.",
-    "쉬어도 괜찮고, 늦어도 괜찮아요. 중요한 건 멈추지 않았다는 것!",
-    "당신은 생각보다 훨씬 단단하고, 훨씬 유능한 사람이에요. 진심!"
+    "미뤄 둔 버튼 하나 누른 순간, 다음 주 기회가 줄줄이 열려요 🍀",
+    "월요일 오전에 먼저 보낸 한 통이 기대 이상의 답장을 데려와요 📬",
+    "의외의 자리에서 당신을 먼저 알아보는 사람이 나타나요 ✨",
+    "큰 욕심보다 10분짜리 작은 완료가 다음 주 운을 크게 뒤집어요 🚀",
+    "지갑을 지키는 작은 선택 하나가 월말의 여유로 돌아와요 💰",
+    "지금 고민하던 일, 의외로 수요일쯤 싱겁게 풀릴 기운이에요 🌤️",
+    "혼자 끙끙대지 말고 가볍게 꺼낸 한마디가 귀인을 불러와요 🤝",
+    "완벽하게 고치기 전에 일단 내밀면 오히려 칭찬이 따라와요 🎯",
+    "다음 주엔 ‘그냥 해 본 것’ 하나가 예상 밖의 행운을 가져와요 🎲",
+    "밤늦게 걱정하던 일 중 90%는 일어나지 않으니 푹 자도 돼요 🌙",
+    "오랫동안 기다리던 소식, 드디어 물꼬가 트이는 주간이에요 🌊",
+    "다음 주 행운 컬러는 블루, 행운 습관은 ‘바로 닫지 않고 1회 제출’ 💙"
   ];
+  var savedFortune = null;
+  try { savedFortune = localStorage.getItem("weekly_lucky_fortune"); } catch (e) {}
+  if (savedFortune) {
+    document.getElementById("weeklyFortuneText").textContent = savedFortune;
+    document.getElementById("cookieSlip").textContent = "“" + savedFortune + "”";
+  }
   var cookieIdx = -1;
   document.getElementById("cookieBtn").addEventListener("click", function() {
     var next = Math.floor(Math.random() * FORTUNES.length);
     if (next === cookieIdx) next = (next + 1) % FORTUNES.length;
     cookieIdx = next;
-    document.getElementById("cookieSlip").textContent = "“" + FORTUNES[next] + "”";
+    var msg = FORTUNES[next];
+    document.getElementById("cookieSlip").textContent = "“" + msg + "”";
+    document.getElementById("weeklyFortuneText").textContent = msg;
+    try { localStorage.setItem("weekly_lucky_fortune", msg); } catch (e) {}
     this.textContent = "✨";
     var btn = this;
     setTimeout(function() { btn.textContent = "🥠"; }, 420);
