@@ -834,7 +834,7 @@
     </section>
 
     <section class="cookie-card" aria-label="다음 주 행운 포춘쿠키">
-      <div class="cookie-hint">톡 눌러서 다음 주 행운 운세 뽑기 (맨 위 배너에 고정!)</div>
+      <div class="cookie-hint" id="cookieHint">이번 주 무료 1회! 톡 눌러서 다음 주 행운 운세 뽑기</div>
       <button type="button" class="cookie-btn" id="cookieBtn" aria-label="포춘쿠키 깨기">🥠</button>
       <div class="cookie-slip" id="cookieSlip">쿠키를 깨면 다음 주 행운 운세 한 줄이 맨 위에 떠요!</div>
     </section>
@@ -1189,6 +1189,7 @@
       a.click();
       document.body.removeChild(a);
       showShareToast("내 유형 카드 이미지 저장 완료!");
+      grantShareBonus();
     };
     document.getElementById("copyLineBtn").onclick = function() {
       var txt = "이번 주 나, " + total + "점(" + gradeOf(total) + ") · " + arch[0] + "! (" + deltaText + ") #피클갓생점수";
@@ -1196,6 +1197,7 @@
       box.textContent = txt;
       box.classList.remove("hidden");
       showShareToast("아래 문구를 길게 눌러 복사하세요!");
+      grantShareBonus();
     };
 
     drawRadar(BASE_PILLARS.map(function(p) { return pMap[p.key]; }));
@@ -1259,24 +1261,70 @@
     "오랫동안 기다리던 소식, 드디어 물꼬가 트이는 주간이에요 🌊",
     "다음 주 행운 컬러는 블루, 행운 습관은 ‘바로 닫지 않고 1회 제출’ 💙"
   ];
+  function getCookieState() {
+    var used = 0, bonus = 0;
+    try {
+      used = parseInt(localStorage.getItem("cookie_used_count") || "0", 10) || 0;
+      bonus = localStorage.getItem("cookie_share_bonus") === "1" ? 1 : 0;
+    } catch (e) {}
+    return { used: used, bonus: bonus, left: Math.max(0, 1 + bonus - used) };
+  }
+
+  function updateCookieUi() {
+    var st = getCookieState();
+    var btn = document.getElementById("cookieBtn");
+    var hint = document.getElementById("cookieHint");
+    if (st.left > 0) {
+      btn.disabled = false;
+      btn.style.opacity = "1";
+      btn.textContent = "🥠";
+      hint.textContent = st.used === 0
+        ? "이번 주 무료 1회! 톡 눌러서 다음 주 행운 운세 뽑기"
+        : "공유 보너스 1회 해금! 한 번 더 뽑아 보세요 ✨";
+    } else {
+      btn.disabled = true;
+      btn.style.opacity = "0.45";
+      btn.textContent = "🔒";
+      hint.textContent = st.bonus === 0
+        ? "이번 주 뽑기 완료! 카드 저장·한 줄 복사하면 1회 더 열려요"
+        : "이번 주 뽑기(무료+보너스) 모두 완료! 다음 주에 다시 열려요";
+    }
+  }
+
+  function grantShareBonus() {
+    try {
+      if (localStorage.getItem("cookie_share_bonus") !== "1") {
+        localStorage.setItem("cookie_share_bonus", "1");
+        updateCookieUi();
+        showShareToast("공유 보너스! 포춘쿠키 1회 더 열렸어요 🥠");
+      }
+    } catch (e) {}
+  }
+
   var savedFortune = null;
   try { savedFortune = localStorage.getItem("weekly_lucky_fortune"); } catch (e) {}
   if (savedFortune) {
     document.getElementById("weeklyFortuneText").textContent = savedFortune;
     document.getElementById("cookieSlip").textContent = "“" + savedFortune + "”";
   }
+  updateCookieUi();
+
   var cookieIdx = -1;
   document.getElementById("cookieBtn").addEventListener("click", function() {
+    var st = getCookieState();
+    if (st.left <= 0) return;
     var next = Math.floor(Math.random() * FORTUNES.length);
     if (next === cookieIdx) next = (next + 1) % FORTUNES.length;
     cookieIdx = next;
     var msg = FORTUNES[next];
     document.getElementById("cookieSlip").textContent = "“" + msg + "”";
     document.getElementById("weeklyFortuneText").textContent = msg;
-    try { localStorage.setItem("weekly_lucky_fortune", msg); } catch (e) {}
+    try {
+      localStorage.setItem("weekly_lucky_fortune", msg);
+      localStorage.setItem("cookie_used_count", String(st.used + 1));
+    } catch (e) {}
     this.textContent = "✨";
-    var btn = this;
-    setTimeout(function() { btn.textContent = "🥠"; }, 420);
+    setTimeout(updateCookieUi, 450);
   });
 
   // Tabs
